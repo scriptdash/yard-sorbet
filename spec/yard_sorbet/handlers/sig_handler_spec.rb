@@ -127,7 +127,7 @@ RSpec.describe YARDSorbet::Handlers::SigHandler do
   end
 
   describe 'nested classes' do
-    it 'keep docstrings for outer class methods preceding inner classe' do
+    it 'keep docstrings for outer class methods preceding inner classes' do
       expect(YARD::Registry.at('Outer#outer').docstring).to eq('outer method')
     end
 
@@ -292,6 +292,16 @@ RSpec.describe YARDSorbet::Handlers::SigHandler do
     it 'fixed Array' do
       node = YARD::Registry.at('CollectionSigs#fixed_array')
       expect(node.tag(:return).types).to eq(['Array<(String, Integer)>'])
+    end
+
+    it 'fixed empty Array return' do
+      node = YARD::Registry.at('CollectionSigs#fixed_empty_array')
+      expect(node.tag(:return).types).to eq(['Array<()>'])
+    end
+
+    it 'maybe empty Array' do
+      node = YARD::Registry.at('CollectionSigs#maybe_empty_array')
+      expect(node.tag(:return).types).to eq(%w[Array<(String)> Array<()>])
     end
 
     describe 'of fixed Hash' do

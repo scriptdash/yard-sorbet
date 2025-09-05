@@ -10,7 +10,7 @@ module YARDSorbet
       # Map of common types to YARD conventions (in order to reduce allocations)
       REF_TYPES = T.let({
         'T::Boolean' => ['Boolean'].freeze, # YARD convention for booleans
-        # YARD convention is use singleton objects when applicable:
+        # YARD convention is to use singleton objects when applicable:
         # https://www.rubydoc.info/gems/yard/file/docs/Tags.md#literals
         'FalseClass' => ['false'].freeze,
         'NilClass' => ['nil'].freeze,
@@ -20,10 +20,7 @@ module YARDSorbet
 
       # @see https://yardoc.org/types.html
       sig { params(node: YARD::Parser::Ruby::AstNode).returns(T::Array[String]) }
-      def convert(node)
-        # scrub newlines, as they break the YARD parser
-        convert_node(node).map { _1.gsub(/\n\s*/, ' ') }
-      end
+      def convert(node) = convert_node(node).map { _1.gsub(/\n\s*/, ' ') }
 
       private
 
@@ -78,12 +75,15 @@ module YARDSorbet
         end
       end
 
+      # @see https://www.rubydoc.info/gems/yard/file/docs/Tags.md#order-dependent-lists Order-Dependent Lists
       sig { params(node: YARD::Parser::Ruby::AstNode).returns([String]) }
-      def convert_array(node)
-        # https://www.rubydoc.info/gems/yard/file/docs/Tags.md#order-dependent-lists
-        member_types = node.first.children.map { convert_node(_1) }
-        sequence = member_types.map { _1.size == 1 ? _1[0] : _1.to_s.tr('"', '') }.join(', ')
-        ["Array<(#{sequence})>"]
+      def convert_array(node) = ["Array<(#{sequence(node.first)})>"]
+
+      sig { params(node: T.nilable(YARD::Parser::Ruby::AstNode)).returns(String) }
+      def sequence(node)
+        return '' unless node
+
+        node.children.map { convert_node(_1) }.map { _1.size == 1 ? _1[0] : _1.to_s.tr('"', '') }.join(', ')
       end
 
       sig { params(node: YARD::Parser::Ruby::AstNode).returns([String]) }
